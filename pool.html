@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>潜力追踪 — 智能复盘系统</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.page-hero {
+  background: linear-gradient(180deg, #000 0%, #0a1628 100%);
+  color: #fff;
+  padding: 60px 48px 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 120px;
+  background: linear-gradient(transparent, #fff);
+  z-index: 1;
+}
+
+.page-hero-content { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; }
+.page-hero h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 12px; }
+.page-hero p { font-size: 21px; color: rgba(255,255,255,0.6); font-weight: 400; }
+
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; color: var(--blue); margin-bottom: 24px;
+  text-decoration: none; transition: color 0.2s;
+}
+.back-link:hover { color: var(--blue-hover); }
+
+/* ── Hero Pills ── */
+.hero-pills {
+  display: flex; gap: 10px; margin-top: 28px;
+  flex-wrap: wrap; position: relative; z-index: 2;
+}
+
+.hero-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; font-size: 13px; font-weight: 500;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.8);
+}
+
+.hero-pill .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+}
+
+.hero-pill.tracking .dot { background: var(--blue); }
+.hero-pill.strong .dot { background: var(--green); }
+.hero-pill.weak .dot { background: var(--red); }
+.hero-pill.due .dot { background: var(--orange); }
+
+/* ── Body ── */
+.page-body {
+  max-width: 1200px; margin: 0 auto;
+  padding: 32px 48px 60px;
+}
+
+/* ── Pool Grid ── */
+.pool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+.pool-card {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 22px;
+  transition: all 0.25s var(--ease);
+  position: relative;
+  overflow: hidden;
+}
+
+.pool-card:hover {
+  border-color: var(--gray-300);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+}
+
+.pool-card-accent {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.pool-card-accent.tracking { background: var(--orange); }
+.pool-card-accent.strong { background: var(--green); }
+.pool-card-accent.weak { background: var(--red); }
+
+.pool-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.pool-stock-name { font-size: 16px; font-weight: 600; color: var(--gray-900); }
+
+.pool-status {
+  font-size: 10px; font-weight: 600;
+  padding: 3px 8px; border-radius: 10px;
+  letter-spacing: 0.2px;
+}
+
+.pool-status.tracking { color: var(--orange); background: var(--orange-50); }
+.pool-status.strong { color: var(--green); background: var(--green-50); }
+.pool-status.weak { color: var(--red); background: var(--red-50); }
+
+.pool-stock-code {
+  font-size: 12px; color: var(--gray-500);
+  margin-bottom: 14px; font-variant-numeric: tabular-nums;
+}
+
+/* Score Ring */
+.pool-score-ring {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 14px;
+}
+
+.pool-ring {
+  width: 56px; height: 56px;
+  position: relative; flex-shrink: 0;
+}
+
+.pool-ring svg { transform: rotate(-90deg); }
+
+.pool-ring-value {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pool-ring-info { flex: 1; }
+
+.pool-ring-label {
+  font-size: 11px; color: var(--gray-500);
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+
+.pool-ring-status {
+  font-size: 13px; font-weight: 600;
+  margin-top: 2px;
+}
+
+/* Stats */
+.pool-card-stats {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; padding-top: 14px;
+  border-top: 1px solid var(--gray-100);
+}
+
+.pool-stat { display: flex; flex-direction: column; }
+
+.pool-stat-label {
+  font-size: 10px; font-weight: 500;
+  color: var(--gray-500);
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+
+.pool-stat-value {
+  font-size: 14px; font-weight: 600;
+  color: var(--gray-800);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Top 5 Section ── */
+.top5-section {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-200);
+}
+
+.top5-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.top5-title {
+  font-size: 18px; font-weight: 600;
+  display: flex; align-items: center; gap: 10px;
+  color: var(--gray-900);
+}
+
+.top5-table {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+}
+
+.top5-table th {
+  text-align: left; padding: 10px 14px;
+  font-weight: 600; color: var(--gray-500);
+  border-bottom: 1px solid var(--gray-200);
+  font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.top5-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.top5-table tr:hover td { background: var(--gray-50); }
+.top5-table tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--orange); }
+
+.score-bar {
+  display: inline-flex; align-items: center; gap: 6px;
+}
+
+.score-bar-track {
+  width: 48px; height: 5px;
+  background: var(--gray-150);
+  border-radius: 3px; overflow: hidden;
+}
+
+.score-bar-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 0.6s var(--ease);
+}
+
+.score-bar-fill.high { background: var(--green); }
+.score-bar-fill.mid { background: var(--orange); }
+.score-bar-fill.low { background: var(--red); }
+
+/* ── Sector Filter Tabs ── */
+.sector-tabs-wrap {
+  margin-bottom: 24px;
+}
+
+.sector-tabs {
+  display: flex; gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sector-tab {
+  padding: 7px 18px; font-size: 12px; font-weight: 500;
+  color: var(--gray-600); background: #fff;
+  border: 1px solid var(--gray-200); border-radius: 20px;
+  cursor: pointer; transition: all 0.2s var(--ease);
+  font-family: inherit; display: inline-flex;
+  align-items: center; gap: 6px;
+}
+
+.sector-tab:hover { border-color: var(--gray-300); background: var(--gray-50); }
+
+.sector-tab.active {
+  color: var(--blue); background: var(--blue-50);
+  border-color: var(--blue);
+}
+
+.sector-tab .tab-count {
+  font-size: 10px; font-weight: 600;
+  background: rgba(0,0,0,0.06);
+  padding: 1px 6px; border-radius: 10px;
+}
+
+.sector-tab.active .tab-count {
+  background: rgba(0,122,255,0.12);
+}
+
+/* Sub-sector tabs */
+.sector-sub-tabs {
+  display: flex; gap: 6px; margin-top: 10px;
+  flex-wrap: wrap; padding-left: 4px;
+}
+
+.sector-sub-tab {
+  padding: 4px 12px; font-size: 11px; font-weight: 500;
+  color: var(--gray-500); background: var(--gray-50);
+  border: 1px solid var(--gray-150); border-radius: 14px;
+  cursor: pointer; transition: all 0.2s var(--ease);
+  font-family: inherit; display: inline-flex;
+  align-items: center; gap: 4px;
+}
+
+.sector-sub-tab:hover { border-color: var(--gray-300); background: #fff; }
+
+.sector-sub-tab.active {
+  border-color: var(--gray-400);
+  background: #fff; color: var(--gray-800);
+  font-weight: 600;
+}
+
+.sector-sub-tab .tab-count {
+  font-size: 9px; font-weight: 600;
+  background: rgba(0,0,0,0.05);
+  padding: 0px 5px; border-radius: 8px;
+}
+
+.sector-sub-tab.active .tab-count {
+  background: rgba(0,0,0,0.08);
+}
+
+/* ── Sector Badge on Card ── */
+.pool-sector-badge {
+  font-size: 10px; font-weight: 500;
+  padding: 2px 8px; border-radius: 10px;
+  margin-right: 4px; display: inline-block;
+}
+
+.pool-sector-badge-sub {
+  font-size: 9px; font-weight: 500;
+  padding: 1px 6px; border-radius: 8px;
+  margin-right: 6px; display: inline-block;
+  opacity: 0.8;
+}
+
+/* ── Risk Level Accent ── */
+.pool-card-accent.risk-high { background: var(--red); }
+.pool-card-accent.risk-mid { background: var(--orange); }
+.pool-card-accent.risk-low { background: var(--green); }
+
+.pool-card.risk-high { border-color: rgba(255,59,48,0.25); }
+.pool-card.risk-mid { border-color: rgba(255,149,0,0.2); }
+
+/* ── Dismiss Button ── */
+.pool-dismiss {
+  position: absolute; top: 12px; right: 12px;
+  background: none; border: none;
+  color: var(--gray-400); cursor: pointer;
+  font-size: 14px; padding: 4px 8px;
+  border-radius: 6px; transition: all 0.2s;
+  opacity: 0; z-index: 5;
+}
+
+.pool-card:hover .pool-dismiss { opacity: 1; }
+.pool-dismiss:hover { color: var(--red); background: rgba(255,59,48,0.08); }
+
+/* ── Dropped Section ── */
+.dropped-section {
+  background: #fff; border-radius: var(--radius-lg);
+  padding: 28px; box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-200); margin-top: 32px;
+}
+
+.dropped-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.dropped-title {
+  font-size: 18px; font-weight: 600;
+  display: flex; align-items: center; gap: 10px;
+  color: var(--gray-900);
+}
+
+.dropped-list {
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+.dropped-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: var(--gray-50);
+  border-radius: var(--radius-sm); border: 1px solid var(--gray-100);
+}
+
+.dropped-item-info {
+  display: flex; align-items: center; gap: 12px;
+}
+
+.dropped-item-name { font-size: 14px; font-weight: 500; color: var(--gray-800); }
+.dropped-item-code { font-size: 12px; color: var(--gray-500); font-variant-numeric: tabular-nums; }
+
+.dropped-item-meta {
+  font-size: 12px; color: var(--gray-500);
+  display: flex; align-items: center; gap: 16px;
+}
+
+.dropped-item-reason {
+  font-size: 11px; color: var(--red);
+  background: rgba(255,59,48,0.06);
+  padding: 2px 8px; border-radius: 8px;
+}
+
+/* ── Info Note ── */
+.pool-rule {
+  font-size: 13px; color: var(--gray-500);
+  line-height: 1.7; margin-top: 24px;
+  padding: 16px 20px;
+  background: var(--gray-50);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gray-100);
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .page-hero { padding: 48px 28px 36px; }
+  .page-body { padding: 24px 28px 48px; }
+}
+
+@media (max-width: 640px) {
+  .page-hero h1 { font-size: 36px; }
+  .page-body { padding: 16px 16px 36px; }
+  .pool-grid { grid-template-columns: 1fr; }
+  .top5-section { padding: 20px 16px; }
+}
+
+/* ── Pool Controls ── */
+.pool-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pool-controls-left,
+.pool-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Reuse view-toggle from watchlist */
+.view-toggle {
+  display: flex;
+  background: var(--gray-100);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.view-btn {
+  padding: 5px 10px;
+  font-size: 13px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--gray-500);
+  transition: all 0.2s var(--ease);
+  font-family: inherit;
+  line-height: 1;
+}
+
+.view-btn.active {
+  background: #fff;
+  color: var(--gray-800);
+  box-shadow: var(--shadow-xs);
+}
+
+.view-btn:hover:not(.active) { color: var(--gray-700); }
+
+.sort-select {
+  padding: 7px 30px 7px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gray-700);
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%238E8E93' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  transition: all 0.2s var(--ease);
+}
+
+.sort-select:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(0,122,255,0.1);
+}
+
+/* ── Pool Table View ── */
+.pool-table-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-200);
+  overflow: hidden;
+}
+
+.pool-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.pool-table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-weight: 600;
+  color: var(--gray-500);
+  border-bottom: 1px solid var(--gray-200);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  background: #fff;
+}
+
+.pool-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--gray-100);
+  font-variant-numeric: tabular-nums;
+}
+
+.pool-table tr:hover td { background: var(--gray-50); }
+.pool-table tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--orange); }
+
+/* ── Trend Line ── */
+.pool-trend {
+  margin-top: 8px;
+  height: 24px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.pool-trend-bar {
+  flex: 1;
+  border-radius: 1px;
+  min-height: 3px;
+  transition: height 0.4s var(--ease);
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav" role="navigation" aria-label="主导航">
+  <a href="index.html" class="nav-logo" aria-label="返回首页">
+    <span class="nav-logo-icon">复</span>
+    智能复盘系统
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="review.html">智能复盘</a></li>
+    <li><a href="watchlist.html">自选监控</a></li>
+    <li><a href="pool.html" class="active" aria-current="page">潜力追踪</a></li>
+    <li><a href="reports.html">分析报告</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-market-status" id="marketStatus">
+      <span class="dot"></span>
+      <span id="marketStatusText">市场状态</span>
+    </div>
+    <span class="nav-date" id="navDate"></span>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="page-hero" role="banner">
+  <div class="page-hero-content page-content">
+    <div class="breadcrumb">
+      <a href="index.html">首页</a><span class="sep">›</span><span class="current">潜力追踪</span>
+    </div>
+    <h1>潜力追踪</h1>
+    <p>系统自动筛选潜力股入池，持续跟踪评分变化</p>
+    <div class="hero-pills" id="heroPills"></div>
+  </div>
+</div>
+
+<!-- Body -->
+<div class="page-body" role="main">
+  <div class="sector-tabs-wrap" id="sectorTabsWrap"></div>
+
+  <!-- Controls Bar -->
+  <div class="pool-controls" id="poolControls" style="display:none">
+    <div class="pool-controls-left">
+      <div class="view-toggle" id="viewToggle">
+        <button class="view-btn active" data-view="cards" title="卡片视图">▦</button>
+        <button class="view-btn" data-view="table" title="表格视图">☰</button>
+      </div>
+    </div>
+    <div class="pool-controls-right">
+      <select class="sort-select" id="sortSelect" aria-label="排序方式">
+        <option value="score-desc">评分 高→低</option>
+        <option value="score-asc">评分 低→高</option>
+        <option value="days-desc">入池时间 近→远</option>
+        <option value="days-asc">入池时间 远→近</option>
+        <option value="next-asc">即将复评</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Cards View -->
+  <div id="cardsView">
+    <div class="pool-grid" id="poolGrid">
+      <div class="empty-state" style="grid-column:1/-1" role="status">
+        <div class="empty-state-icon" aria-hidden="true">🔍</div>
+        <div class="empty-state-text">追踪池为空</div>
+        <div class="empty-state-hint">运行复盘后自动筛选潜力股入池</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table View -->
+  <div id="tableView" style="display:none">
+    <div class="pool-table-card" id="poolTableCard">
+      <table class="pool-table" aria-label="潜力股列表">
+        <thead>
+          <tr>
+            <th>名称</th>
+            <th>代码</th>
+            <th>板块</th>
+            <th>评分</th>
+            <th>状态</th>
+            <th>跟踪天数</th>
+            <th>复评次数</th>
+            <th>下次复评</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="poolTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pool-rule">
+    💡 淘汰规则：综合评分低于 50 分的股票标为弱势，可手动淘汰或等待系统复评自动移除。评分基于技术指标、资金流向、板块热度等多维度分析。
+  </div>
+
+  <div class="top5-section" id="top5Section" style="display:none;margin-top:32px">
+    <div class="top5-header">
+      <div class="top5-title">🏆 近期每日 Top 6</div>
+    </div>
+    <table class="top5-table" aria-label="近期每日 Top 6">
+      <thead><tr><th>日期</th><th>代码</th><th>名称</th><th>评分</th><th>入选原因</th></tr></thead>
+      <tbody id="top5Body"></tbody>
+    </table>
+  </div>
+
+  <div class="dropped-section" id="droppedSection" style="display:none;margin-top:32px">
+    <div class="dropped-header">
+      <div class="dropped-title">🗑️ 淘汰记录</div>
+    </div>
+    <div class="dropped-list" id="droppedList"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="alert" aria-live="polite"></div>
+<!-- Footer -->
+<footer class="footer" role="contentinfo">Stock Review v2.6 · 数据来源 baostock / stock-api</footer>
+
+<script src="common.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+// 行业大类 → 小类树形分类（大类全覆盖，小类可扩展）
+const SECTOR_TREE = {
+  '制造业': {
+    color: '#8B5CF6', bg: '#EDE9FE',
+    subs: ['化工', '材料', '机械设备', '电力设备', '汽车', '家电', '建筑', '军工']
+  },
+  '金融业': {
+    color: '#3B82F6', bg: '#DBEAFE',
+    subs: ['银行', '证券', '保险', '多元金融']
+  },
+  '科技': {
+    color: '#F59E0B', bg: '#FEF3C7',
+    subs: ['软件', '半导体', '消费电子', '通信', '互联网', '人工智能']
+  },
+  '消费': {
+    color: '#EC4899', bg: '#FCE7F3',
+    subs: ['食品饮料', '白酒', '零售', '旅游', '纺织', '家电消费']
+  },
+  '能源资源': {
+    color: '#10B981', bg: '#D1FAE5',
+    subs: ['煤炭', '石油', '有色金属', '钢铁', '稀土', '电力']
+  },
+  '医药健康': {
+    color: '#06B6D4', bg: '#CFFAFE',
+    subs: ['制药', '医疗器械', '生物科技', '中药', '医疗服务']
+  },
+};
+
+// 小类 → 大类反向映射（自动推断用）
+const SUB_TO_GROUP = {};
+Object.entries(SECTOR_TREE).forEach(([group, info]) => {
+  info.subs.forEach(sub => { SUB_TO_GROUP[sub] = group; });
+});
+
+// 获取分类配色（优先大类）
+function getSectorColor(group, sub) {
+  const g = SECTOR_TREE[group];
+  if (g) return { color: g.color, bg: g.bg };
+  // 尝试从小类反推
+  const inferred = SUB_TO_GROUP[sub];
+  if (inferred && SECTOR_TREE[inferred]) return { color: SECTOR_TREE[inferred].color, bg: SECTOR_TREE[inferred].bg };
+  return { color: '#8E8E93', bg: '#F2F2F7' };
+}
+
+const state = {
+  pool: { tracking: [], daily_top5: [], dropped: [] },
+  activeGroup: '全部',   // 大类筛选
+  activeSub: '',          // 小类筛选（空=不限）
+  view: 'cards',
+  sortKey: 'score-desc',
+};
+
+async function loadPool() {
+  try {
+    const data = await API.get('/api/pool');
+    state.pool = data;
+    renderPool();
+  } catch (e) { console.error('追踪池加载失败:', e); }
+}
+
+function getFilteredTracking() {
+  const tracking = state.pool.tracking || [];
+  let result = tracking;
+  if (state.activeGroup !== '全部') {
+    result = result.filter(s => (s.sector_group || inferGroup(s.sector)) === state.activeGroup);
+  }
+  if (state.activeSub) {
+    result = result.filter(s => (s.sector || '其他') === state.activeSub);
+  }
+  return result;
+}
+
+// 从小类推断大类（兼容没有 sector_group 的旧数据）
+function inferGroup(sector) {
+  return SUB_TO_GROUP[sector] || '其他';
+}
+
+function renderSectorTabs() {
+  const wrap = $('sectorTabsWrap');
+  const tracking = state.pool.tracking || [];
+
+  // 统计大类数量
+  const groupCounts = { '全部': tracking.length };
+  tracking.forEach(s => {
+    const g = s.sector_group || inferGroup(s.sector);
+    groupCounts[g] = (groupCounts[g] || 0) + 1;
+  });
+
+  // 大类按钮顺序
+  const groupNames = ['全部', ...Object.keys(SECTOR_TREE).filter(k => groupCounts[k])];
+  if (groupCounts['其他']) groupNames.push('其他');
+
+  // 大类 tabs
+  let html = '<div class="sector-tabs">';
+  groupNames.forEach(g => {
+    html += `<button class="sector-tab${state.activeGroup === g ? ' active' : ''}" onclick="switchGroup('${g}')">
+      ${g}<span class="tab-count">${groupCounts[g] || 0}</span>
+    </button>`;
+  });
+  html += '</div>';
+
+  // 选中大类后显示小类 tabs
+  if (state.activeGroup !== '全部' && SECTOR_TREE[state.activeGroup]) {
+    const subCounts = {};
+    tracking.forEach(s => {
+      const g = s.sector_group || inferGroup(s.sector);
+      if (g === state.activeGroup) {
+        const sub = s.sector || '其他';
+        subCounts[sub] = (subCounts[sub] || 0) + 1;
+      }
+    });
+    const subs = SECTOR_TREE[state.activeGroup].subs.filter(s => subCounts[s]);
+    if (subs.length > 0 || state.activeSub) {
+      html += '<div class="sector-sub-tabs">';
+      html += `<button class="sector-sub-tab${!state.activeSub ? ' active' : ''}" onclick="switchSub('')">全部</button>`;
+      subs.forEach(sub => {
+        html += `<button class="sector-sub-tab${state.activeSub === sub ? ' active' : ''}" onclick="switchSub('${sub}')">
+          ${sub}<span class="tab-count">${subCounts[sub]}</span>
+        </button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  wrap.innerHTML = html;
+}
+
+function switchGroup(name) {
+  state.activeGroup = name;
+  state.activeSub = '';
+  renderSectorTabs();
+  renderPoolGrid();
+}
+
+function switchSub(name) {
+  state.activeSub = name;
+  renderSectorTabs();
+  renderPoolGrid();
+}
+
+function renderPool() {
+  const tracking = state.pool.tracking || [];
+  const pills = $('heroPills');
+
+  // Hero pills
+  const dueSoon = tracking.filter(s => {
+    const d = s.next_check_date;
+    if (!d) return false;
+    const diff = (new Date(d) - new Date()) / (1000*60*60*24);
+    return diff <= 3 && diff >= 0;
+  }).length;
+
+  const strongCount = tracking.filter(s => (s.current_score ?? s.initial_score ?? 0) >= 80).length;
+  const weakCount = tracking.filter(s => (s.current_score ?? s.initial_score ?? 0) < 50).length;
+
+  pills.innerHTML = `
+    <span class="hero-pill tracking" role="status"><span class="dot"></span>跟踪 ${tracking.length}</span>
+    ${strongCount > 0 ? `<span class="hero-pill strong" role="status"><span class="dot"></span>强势 ${strongCount}</span>` : ''}
+    ${weakCount > 0 ? `<span class="hero-pill weak" role="status"><span class="dot"></span>弱势 ${weakCount}</span>` : ''}
+    ${dueSoon > 0 ? `<span class="hero-pill due" role="status"><span class="dot"></span>即将复评 ${dueSoon}</span>` : ''}
+  `;
+
+  renderSectorTabs();
+  renderPoolGrid();
+  renderDropped();
+}
+
+function getSortedTracking() {
+  let data = getFilteredTracking();
+  const [key, dir] = state.sortKey.split('-');
+  const mult = dir === 'asc' ? 1 : -1;
+  return [...data].sort((a, b) => {
+    switch (key) {
+      case 'score': return mult * ((a.current_score ?? a.initial_score ?? 0) - (b.current_score ?? b.initial_score ?? 0));
+      case 'days': {
+        const da = a.added_date ? new Date(a.added_date).getTime() : 0;
+        const db = b.added_date ? new Date(b.added_date).getTime() : 0;
+        return mult * (da - db);
+      }
+      case 'next': {
+        const na = a.next_check_date ? new Date(a.next_check_date).getTime() : Infinity;
+        const nb = b.next_check_date ? new Date(b.next_check_date).getTime() : Infinity;
+        return na - nb;
+      }
+      default: return 0;
+    }
+  });
+}
+
+function renderPool() {
+  const tracking = state.pool.tracking || [];
+  const pills = $('heroPills');
+  const controls = $('poolControls');
+
+  // Show/hide controls
+  controls.style.display = tracking.length > 0 ? '' : 'none';
+
+  // Hero pills
+  const dueSoon = tracking.filter(s => {
+    const d = s.next_check_date;
+    if (!d) return false;
+    const diff = (new Date(d) - new Date()) / (1000*60*60*24);
+    return diff <= 3 && diff >= 0;
+  }).length;
+
+  const strongCount = tracking.filter(s => (s.current_score ?? s.initial_score ?? 0) >= 80).length;
+  const weakCount = tracking.filter(s => (s.current_score ?? s.initial_score ?? 0) < 50).length;
+
+  pills.innerHTML = `
+    <span class="hero-pill tracking" role="status"><span class="dot"></span>跟踪 ${tracking.length}</span>
+    ${strongCount > 0 ? `<span class="hero-pill strong" role="status"><span class="dot"></span>强势 ${strongCount}</span>` : ''}
+    ${weakCount > 0 ? `<span class="hero-pill weak" role="status"><span class="dot"></span>弱势 ${weakCount}</span>` : ''}
+    ${dueSoon > 0 ? `<span class="hero-pill due" role="status"><span class="dot"></span>即将复评 ${dueSoon}</span>` : ''}
+  `;
+
+  renderSectorTabs();
+  renderPoolGrid();
+  renderPoolTable();
+  renderDropped();
+}
+
+function renderPoolGrid() {
+  const grid = $('poolGrid');
+  const filtered = getSortedTracking();
+
+  if ((state.pool.tracking || []).length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1" role="status"><div class="empty-state-icon" aria-hidden="true">🔍</div><div class="empty-state-text">追踪池为空</div><div class="empty-state-hint">运行复盘后自动筛选潜力股入池</div></div>';
+    renderTop5();
+    return;
+  }
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1" role="status"><div class="empty-state-text">「${escapeHtml(state.activeGroup)}」暂无股票</div></div>`;
+    renderTop5();
+    return;
+  }
+
+  grid.innerHTML = '';
+  filtered.forEach((s, i) => {
+    const score = s.current_score ?? s.initial_score ?? 0;
+    const checks = s.check_count || 0;
+    let statusCls = 'tracking';
+    let statusText = '观察中';
+    if (score >= 80) { statusCls = 'strong'; statusText = '强势'; }
+    else if (score < 50) { statusCls = 'weak'; statusText = '弱势'; }
+
+    const riskCls = score >= 80 ? 'risk-low' : score >= 50 ? 'risk-mid' : 'risk-high';
+
+    const added = s.added_date ? new Date(s.added_date) : null;
+    const days = added ? Math.floor((new Date() - added) / (1000*60*60*24)) : 0;
+
+    const circumference = 2 * Math.PI * 22;
+    const offset = circumference - (score / 100) * circumference;
+    const ringColor = score >= 80 ? 'var(--green)' : score >= 50 ? 'var(--orange)' : 'var(--red)';
+
+    const sectorGroup = s.sector_group || inferGroup(s.sector);
+    const sector = s.sector || '其他';
+    const sectorInfo = getSectorColor(sectorGroup, sector);
+
+    // Generate trend bars from score history
+    const history = s.score_history || [];
+    const trendBars = history.length > 1
+      ? history.slice(-7).map(v => {
+          const h = Math.max(3, (v / 100) * 20);
+          const c = v >= 80 ? 'var(--green)' : v >= 50 ? 'var(--orange)' : 'var(--red)';
+          return `<div class="pool-trend-bar" style="height:${h}px;background:${c}"></div>`;
+        }).join('')
+      : '';
+
+    const card = document.createElement('div');
+    card.className = `pool-card ${riskCls}`;
+    card.style.animationDelay = (i * 0.05) + 's';
+    card.setAttribute('role', 'article');
+    card.setAttribute('aria-label', `${s.name} 评分 ${score.toFixed(0)}`);
+    card.innerHTML = `
+      <div class="pool-card-accent ${statusCls}"></div>
+      <button class="pool-dismiss" title="手动淘汰" onclick="dismissStock('${escapeHtml(s.code)}', '${escapeHtml(s.name)}')">✕</button>
+      <div class="pool-card-header">
+        <span class="pool-stock-name">
+          <span class="pool-sector-badge" style="color:${sectorInfo.color};background:${sectorInfo.bg}">${escapeHtml(sectorGroup)}</span>
+          <span class="pool-sector-badge-sub" style="color:${sectorInfo.color};background:${sectorInfo.bg}">${escapeHtml(sector)}</span>
+          ${escapeHtml(s.name)}
+        </span>
+        <span class="pool-status ${statusCls}">${statusText}</span>
+      </div>
+      <div class="pool-stock-code">${escapeHtml(s.code)}</div>
+      <div class="pool-score-ring">
+        <div class="pool-ring">
+          <svg width="56" height="56" viewBox="0 0 56 56">
+            <circle cx="28" cy="28" r="22" fill="none" stroke="var(--gray-150)" stroke-width="4"/>
+            <circle cx="28" cy="28" r="22" fill="none" stroke="${ringColor}" stroke-width="4"
+              stroke-dasharray="${circumference}" stroke-dashoffset="${offset}" stroke-linecap="round"/>
+          </svg>
+          <div class="pool-ring-value" style="color:${ringColor}">${score.toFixed(0)}</div>
+        </div>
+        <div class="pool-ring-info">
+          <div class="pool-ring-label">综合评分</div>
+          <div class="pool-ring-status" style="color:${ringColor}">${score >= 80 ? '强势' : score >= 50 ? '中性' : '弱势'}</div>
+        </div>
+      </div>
+      ${trendBars ? `<div class="pool-trend">${trendBars}</div>` : ''}
+      <div class="pool-card-stats">
+        <div class="pool-stat">
+          <span class="pool-stat-label">跟踪天数</span>
+          <span class="pool-stat-value">${days}天</span>
+        </div>
+        <div class="pool-stat">
+          <span class="pool-stat-label">已复评</span>
+          <span class="pool-stat-value">${checks}次</span>
+        </div>
+        <div class="pool-stat">
+          <span class="pool-stat-label">下次复评</span>
+          <span class="pool-stat-value">${s.next_check_date ? s.next_check_date.slice(5) : '—'}</span>
+        </div>
+        <div class="pool-stat">
+          <span class="pool-stat-label">入池日期</span>
+          <span class="pool-stat-value">${s.added_date ? s.added_date.slice(5) : '—'}</span>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  renderTop5();
+}
+
+function renderPoolTable() {
+  const tbody = $('poolTableBody');
+  if (!tbody) return;
+  const filtered = getSortedTracking();
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state"><div class="empty-state-text">暂无数据</div></div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = '';
+  filtered.forEach(s => {
+    const score = s.current_score ?? s.initial_score ?? 0;
+    const checks = s.check_count || 0;
+    let statusText = '观察中';
+    let statusColor = 'var(--orange)';
+    if (score >= 80) { statusText = '强势'; statusColor = 'var(--green)'; }
+    else if (score < 50) { statusText = '弱势'; statusColor = 'var(--red)'; }
+
+    const added = s.added_date ? new Date(s.added_date) : null;
+    const days = added ? Math.floor((new Date() - added) / (1000*60*60*24)) : 0;
+
+    const sectorGroup = s.sector_group || inferGroup(s.sector);
+    const sector = s.sector || '其他';
+    const sectorInfo = getSectorColor(sectorGroup, sector);
+
+    const scoreCls = score >= 80 ? 'high' : score >= 50 ? 'mid' : 'low';
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-weight:500">${escapeHtml(s.name)}</td>
+      <td style="font-variant-numeric:tabular-nums">${escapeHtml(s.code)}</td>
+      <td><span class="pool-sector-badge" style="color:${sectorInfo.color};background:${sectorInfo.bg}">${escapeHtml(sector)}</span></td>
+      <td>
+        <span class="score-bar">
+          <span class="score-bar-track"><span class="score-bar-fill ${scoreCls}" style="width:${score}%"></span></span>
+          <span>${score.toFixed(0)}</span>
+        </span>
+      </td>
+      <td><span style="color:${statusColor};font-weight:500;font-size:12px">${statusText}</span></td>
+      <td>${days}天</td>
+      <td>${checks}次</td>
+      <td>${s.next_check_date ? s.next_check_date.slice(5) : '—'}</td>
+      <td><button class="pool-dismiss" style="opacity:1;position:static" title="淘汰" onclick="dismissStock('${escapeHtml(s.code)}', '${escapeHtml(s.name)}')">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+async function dismissStock(code, name) {
+  if (!confirm(`确认淘汰「${name}」？`)) return;
+  try {
+    await API.del(`/api/pool/${code}`);
+    showToast(`🗑️ 已淘汰：${name}`);
+    loadPool();
+  } catch (e) {
+    showToast('操作失败: ' + e.message, 'error');
+  }
+}
+
+function renderDropped() {
+  const dropped = state.pool.dropped || [];
+  const section = $('droppedSection');
+  const list = $('droppedList');
+
+  if (dropped.length === 0) {
+    section.style.display = 'none';
+    return;
+  }
+
+  section.style.display = '';
+  list.innerHTML = '';
+  dropped.forEach(s => {
+    const item = document.createElement('div');
+    item.className = 'dropped-item';
+    item.innerHTML = `
+      <div class="dropped-item-info">
+        <span class="dropped-item-name">${escapeHtml(s.name)}</span>
+        <span class="dropped-item-code">${escapeHtml(s.code)}</span>
+      </div>
+      <div class="dropped-item-meta">
+        <span>入池 ${s.added_date ? s.added_date.slice(5) : '—'}</span>
+        <span>淘汰 ${s.dropped_date ? s.dropped_date.slice(5) : '—'}</span>
+        <span class="dropped-item-reason">${escapeHtml(s.reason || '未达标')}</span>
+      </div>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function renderTop5() {
+  const top5 = state.pool.daily_top5 || [];
+  const section = $('top5Section');
+  const tbody = $('top5Body');
+
+  if (top5.length === 0) {
+    section.style.display = 'none';
+    return;
+  }
+
+  section.style.display = '';
+  tbody.innerHTML = '';
+  const recent = top5.slice(-3);
+  recent.forEach(entry => {
+    (entry.stocks || []).forEach(s => {
+      const score = s.score || 0;
+      const scoreCls = score >= 80 ? 'high' : score >= 50 ? 'mid' : 'low';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(entry.date)}</td>
+        <td style="font-variant-numeric:tabular-nums">${escapeHtml(s.code)}</td>
+        <td style="font-weight:500">${escapeHtml(s.name)}</td>
+        <td>
+          <span class="score-bar">
+            <span class="score-bar-track"><span class="score-bar-fill ${scoreCls}" style="width:${score}%"></span></span>
+            <span>${score.toFixed(0)}</span>
+          </span>
+        </td>
+        <td style="max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gray-600);font-size:12px">${escapeHtml(s.reason || '')}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  });
+}
+
+/* ── View Toggle ── */
+document.querySelectorAll('#viewToggle .view-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#viewToggle .view-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.view = btn.dataset.view;
+    $('cardsView').style.display = state.view === 'cards' ? '' : 'none';
+    $('tableView').style.display = state.view === 'table' ? '' : 'none';
+  });
+});
+
+/* ── Sort ── */
+$('sortSelect').addEventListener('change', (e) => {
+  state.sortKey = e.target.value;
+  renderPoolGrid();
+  renderPoolTable();
+});
+
+loadPool();
+</script>
+</body>
+</html>

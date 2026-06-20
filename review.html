@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能复盘 — 智能复盘系统</title>
+<link rel="stylesheet" href="common.css">
+<style>
+/* ── Page Layout ── */
+.page-hero {
+  background: linear-gradient(180deg, #000 0%, #0a1628 40%, #0d2137 100%);
+  color: #fff;
+  padding: 60px 48px 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: linear-gradient(transparent, #fff);
+  z-index: 1;
+}
+
+.page-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-hero h1 {
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 12px;
+}
+
+.page-hero p {
+  font-size: 21px;
+  color: rgba(255,255,255,0.6);
+  font-weight: 400;
+  max-width: 600px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--blue);
+  margin-bottom: 24px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.back-link:hover { color: var(--blue-hover); }
+
+/* ── Main Content ── */
+.page-body {
+  max-width: 1200px;
+  margin: -40px auto 0;
+  padding: 0 48px 60px;
+  position: relative;
+  z-index: 3;
+}
+
+/* ── Review Grid ── */
+.review-grid {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ── Start Card ── */
+.start-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--gray-200);
+  text-align: center;
+}
+
+.start-card-icon {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, var(--blue-50), #E8F4FD);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  margin: 0 auto 20px;
+}
+
+.start-card h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--gray-900);
+  margin-bottom: 8px;
+}
+
+.start-card-desc {
+  font-size: 15px;
+  color: var(--gray-500);
+  margin-bottom: 28px;
+  line-height: 1.6;
+}
+
+.start-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  padding: 16px 36px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(180deg, #0A84FF 0%, var(--blue) 100%);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+  font-family: inherit;
+  box-shadow: 0 4px 16px rgba(0,122,255,0.25);
+}
+
+.start-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--blue) 0%, var(--blue-hover) 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(0,122,255,0.35);
+}
+
+.start-btn:active:not(:disabled) { transform: translateY(0); }
+
+.start-btn:disabled {
+  background: var(--gray-200);
+  color: var(--gray-400);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ── Progress ── */
+.progress-section {
+  display: none;
+  margin-top: 32px;
+  animation: fade-in 0.4s var(--ease);
+}
+
+.progress-section.visible { display: block; }
+
+.progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.progress-step-text {
+  font-size: 14px;
+  color: var(--gray-700);
+  font-weight: 500;
+}
+
+.progress-pct {
+  font-size: 13px;
+  color: var(--gray-400);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Log ── */
+.review-log {
+  margin-top: 20px;
+  max-height: 320px;
+  overflow-y: auto;
+  font-size: 13px;
+  font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+  color: var(--gray-600);
+  line-height: 1.8;
+  background: var(--gray-50);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  display: none;
+  border: 1px solid var(--gray-100);
+}
+
+.review-log.visible { display: block; animation: fade-in 0.3s ease 0.1s both; }
+.review-log .log-success { color: var(--green); }
+.review-log .log-error { color: var(--red); }
+.review-log .log-warn { color: var(--orange); }
+
+/* ── Last Review ── */
+.last-review {
+  display: none;
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--green-50);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(52,199,89,0.12);
+}
+
+.last-review.visible { display: block; animation: fade-in 0.3s ease; }
+
+.last-review-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.last-review-time {
+  font-size: 13px;
+  color: var(--gray-500);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Running State ── */
+.start-card.running {
+  border-color: rgba(0,122,255,0.25);
+  animation: card-breathe 2.5s ease-in-out infinite;
+}
+
+@keyframes card-breathe {
+  0%, 100% { box-shadow: var(--shadow-lg), 0 0 0 0 rgba(0,122,255,0); }
+  50% { box-shadow: var(--shadow-xl), 0 0 30px 6px rgba(0,122,255,0.08); }
+}
+
+/* ── Sidebar Cards ── */
+.sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+.info-card {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-200);
+}
+
+.info-card h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gray-900);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.info-card-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.info-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.info-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--gray-600);
+  line-height: 1.5;
+}
+
+.info-list li::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--blue);
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+
+/* ── Market Pulse ── */
+.pulse-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pulse-item {
+  padding: 12px;
+  background: var(--gray-50);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  border: 1px solid var(--gray-100);
+}
+
+.pulse-value {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.pulse-label {
+  font-size: 11px;
+  color: var(--gray-500);
+  margin-top: 3px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .review-grid { grid-template-columns: 1fr; }
+  .page-hero { padding: 48px 28px 36px; }
+  .page-body { padding: 0 28px 48px; }
+}
+
+@media (max-width: 640px) {
+  .page-hero h1 { font-size: 36px; }
+  .page-hero p { font-size: 17px; }
+  .page-body { padding: 0 16px 36px; }
+  .start-card { padding: 28px 20px; }
+}
+
+/* ── Recent Timeline ── */
+.recent-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.recent-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+
+.recent-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 30px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--gray-200);
+}
+
+.recent-item:hover { opacity: 0.8; }
+
+.recent-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--green-50);
+  border: 2px solid var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 10px;
+  margin-top: 1px;
+}
+
+.recent-dot.latest { background: var(--blue-50); border-color: var(--blue); }
+
+.recent-info { flex: 1; min-width: 0; }
+
+.recent-date {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-800);
+  font-variant-numeric: tabular-nums;
+}
+
+.recent-label {
+  font-size: 11px;
+  color: var(--gray-500);
+  margin-top: 1px;
+}
+
+.recent-arrow {
+  font-size: 12px;
+  color: var(--gray-400);
+  align-self: center;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: all 0.2s;
+}
+
+.recent-item:hover .recent-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav" role="navigation" aria-label="主导航">
+  <a href="index.html" class="nav-logo" aria-label="返回首页">
+    <span class="nav-logo-icon">复</span>
+    智能复盘系统
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="review.html" class="active" aria-current="page">智能复盘</a></li>
+    <li><a href="watchlist.html">自选监控</a></li>
+    <li><a href="pool.html">潜力追踪</a></li>
+    <li><a href="reports.html">分析报告</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-market-status" id="marketStatus">
+      <span class="dot"></span>
+      <span id="marketStatusText">市场状态</span>
+    </div>
+    <span class="nav-date" id="navDate"></span>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="page-hero" role="banner">
+  <div class="page-hero-content page-content">
+    <div class="breadcrumb">
+      <a href="index.html">首页</a><span class="sep">›</span><span class="current">智能复盘</span>
+    </div>
+    <h1>智能复盘</h1>
+    <p>一键完成大盘分析、板块轮动、自选股跟踪、潜力股筛选</p>
+  </div>
+</div>
+
+<!-- Body -->
+<div class="page-body" role="main">
+  <div class="review-grid">
+    <!-- Main -->
+    <div>
+      <div class="start-card" id="startCard">
+        <div class="start-card-icon">📊</div>
+        <h2 id="cardTitle">开始今日复盘</h2>
+        <p class="start-card-desc" id="cardDesc">系统将自动分析大盘走势、板块轮动、自选股表现，并筛选潜力股入追踪池。</p>
+        <button class="start-btn" id="startBtn" aria-label="开始复盘">▶&ensp;开始复盘</button>
+
+        <div class="progress-section" id="progressArea">
+          <div class="progress-header">
+            <span class="progress-step-text" id="progressText"></span>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="review-log" id="reviewLog"></div>
+
+        <div class="last-review" id="lastReview">
+          <div class="last-review-title">✓ 上次复盘完成</div>
+          <div class="last-review-time" id="lastReviewTime"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="info-card">
+        <h3><span class="info-card-icon" style="background:var(--blue-50);color:var(--blue)">📋</span> 复盘流程</h3>
+        <ul class="info-list">
+          <li>获取大盘指数数据，计算综合评分</li>
+          <li>分析板块轮动，识别热点与冷门</li>
+          <li>检查自选股技术指标与走势</li>
+          <li>筛选潜力股，更新追踪池</li>
+          <li>生成分析报告，支持邮件发送</li>
+        </ul>
+      </div>
+
+      <div class="info-card">
+        <h3><span class="info-card-icon" style="background:var(--green-50);color:var(--green)">📈</span> 市场脉搏</h3>
+        <div class="pulse-grid">
+          <div class="pulse-item">
+            <div class="pulse-value text-up" id="pulseUp">—</div>
+            <div class="pulse-label">上涨</div>
+          </div>
+          <div class="pulse-item">
+            <div class="pulse-value text-down" id="pulseDown">—</div>
+            <div class="pulse-label">下跌</div>
+          </div>
+          <div class="pulse-item">
+            <div class="pulse-value" id="pulseWatch" style="color:var(--blue)">—</div>
+            <div class="pulse-label">自选股</div>
+          </div>
+          <div class="pulse-item">
+            <div class="pulse-value" id="pulsePool" style="color:var(--orange)">—</div>
+            <div class="pulse-label">追踪池</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Reviews Timeline -->
+      <div class="info-card" id="recentCard" style="display:none">
+        <h3><span class="info-card-icon" style="background:var(--purple-50);color:var(--purple)">🕐</span> 最近复盘</h3>
+        <div id="recentTimeline"></div>
+      </div>
+
+      <div class="info-card">
+        <h3><span class="info-card-icon" style="background:var(--purple-50);color:var(--purple)">💡</span> 小贴士</h3>
+        <ul class="info-list">
+          <li>建议在收盘后 15:30 运行复盘</li>
+          <li>复盘完成后可一键发送报告到邮箱</li>
+          <li>追踪池每 10 个交易日自动复评</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-label="复盘完成">
+  <div class="modal">
+    <div class="modal-icon">✓</div>
+    <h3>分析报告已生成</h3>
+    <p>是否将报告发送到您的邮箱？</p>
+    <div class="modal-actions">
+      <button class="modal-btn modal-btn-primary" id="modalView" aria-label="查看报告">查看报告</button>
+      <button class="modal-btn modal-btn-secondary" id="modalSend" aria-label="发送报告到邮箱">发送到邮箱</button>
+      <button class="modal-btn modal-btn-secondary" id="modalClose" aria-label="关闭对话框">稍后再说</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+<!-- Footer -->
+<footer class="footer" role="contentinfo">Stock Review v2.6 · 数据来源 baostock / stock-api</footer>
+
+<script src="common.js"></script>
+<script>
+const state = { reviewing: false };
+
+/* ── Elements ── */
+const $ = id => document.getElementById(id);
+const startCard = $('startCard');
+const startBtn = $('startBtn');
+const progressArea = $('progressArea');
+const progressText = $('progressText');
+const progressFill = $('progressFill');
+const progressPct = $('progressPct');
+const reviewLog = $('reviewLog');
+
+/* ── Start Review ── */
+startBtn.addEventListener('click', startReview);
+
+async function startReview() {
+  if (state.reviewing) return;
+  state.reviewing = true;
+
+  startBtn.disabled = true;
+  startBtn.textContent = '复盘中…';
+  startCard.classList.add('running');
+  $('cardTitle').textContent = '正在复盘…';
+  $('cardDesc').textContent = '请耐心等待，系统正在分析市场数据。';
+  progressArea.classList.add('visible');
+  reviewLog.classList.add('visible');
+  reviewLog.innerHTML = '';
+  progressFill.style.width = '0%';
+
+  try {
+    const evtSource = new EventSource('/api/review/start');
+    let gotDone = false;
+
+    evtSource.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+
+      if (msg.type === 'progress') {
+        progressFill.style.width = msg.percent + '%';
+        progressText.textContent = msg.stage;
+        progressPct.textContent = msg.percent + '%';
+      } else if (msg.type === 'log') {
+        const line = document.createElement('div');
+        line.className = 'log-line';
+        line.textContent = msg.text;
+        if (msg.text.includes('✅') || msg.text.includes('完成')) line.classList.add('log-success');
+        if (msg.text.includes('❌') || msg.text.includes('失败')) line.classList.add('log-error');
+        if (msg.text.includes('⚠️') || msg.text.includes('警告')) line.classList.add('log-warn');
+        reviewLog.appendChild(line);
+        reviewLog.scrollTop = reviewLog.scrollHeight;
+      } else if (msg.type === 'done') {
+        gotDone = true;
+        evtSource.close();
+        finishReview(msg.success, msg.error);
+      }
+    };
+
+    evtSource.onerror = () => {
+      evtSource.close();
+      if (gotDone) return;  // 已经收到 done，忽略后续 error
+      // SSE 断了，但复盘可能还在跑 → 轮询兜底
+      $('cardDesc').textContent = '连接中断，正在检查复盘状态…';
+      pollReviewStatus();
+    };
+  } catch (err) {
+    finishReview(false, err.message);
+  }
+}
+
+/* ── 轮询兜底：SSE 断开后通过 /api/review/status 确认结果 ── */
+async function pollReviewStatus() {
+  const maxAttempts = 120;  // 最多轮询 120 次（约 10 分钟）
+  for (let i = 0; i < maxAttempts; i++) {
+    await new Promise(r => setTimeout(r, 5000));
+    try {
+      const res = await fetch('/api/review/status');
+      const data = await res.json();
+      if (!data.running) {
+        // 复盘已结束，根据 last_success 判断结果
+        finishReview(data.last_success !== false);
+        return;
+      }
+      // 还在跑，更新提示
+      $('cardDesc').textContent = '连接中断，复盘仍在后台运行中…';
+    } catch (e) {
+      // 网络也断了，继续重试
+    }
+  }
+  // 轮询超时
+  finishReview(false, '连接中断且状态检查超时，请刷新页面确认');
+}
+
+function finishReview(success, error) {
+  state.reviewing = false;
+  startCard.classList.remove('running');
+
+  if (success) {
+    progressText.textContent = '复盘完成';
+    progressFill.style.width = '100%';
+    progressPct.textContent = '100%';
+    $('cardTitle').textContent = '复盘完成';
+    $('cardDesc').textContent = '报告已生成，可前往查看或发送邮件。';
+    SFX.reviewDone();
+    showToast('✅ 复盘完成');
+
+    const lastReview = $('lastReview');
+    $('lastReviewTime').textContent = new Date().toLocaleString('zh-CN');
+    lastReview.classList.add('visible');
+
+    setTimeout(() => openModal(), 600);
+  } else {
+    $('cardTitle').textContent = '复盘失败';
+    $('cardDesc').textContent = error || '发生未知错误，请稍后重试。';
+    SFX.error();
+    showToast('❌ 复盘失败：' + (error || '未知错误'));
+  }
+
+  setTimeout(() => {
+    progressArea.classList.remove('visible');
+    reviewLog.classList.remove('visible');
+    startBtn.disabled = false;
+    startBtn.textContent = '▶&ensp;重新复盘';
+    if (!success) {
+      $('cardTitle').textContent = '开始今日复盘';
+      $('cardDesc').textContent = '系统将自动分析大盘走势、板块轮动、自选股表现，并筛选潜力股入追踪池。';
+    }
+  }, 4000);
+}
+
+/* ── Modal ── */
+function openModal() { $('modalOverlay').classList.add('open'); }
+function closeModal() { $('modalOverlay').classList.remove('open'); }
+
+$('modalClose').addEventListener('click', closeModal);
+$('modalOverlay').addEventListener('click', e => { if (e.target === $('modalOverlay')) closeModal(); });
+
+$('modalSend').addEventListener('click', async () => {
+  closeModal();
+  showToast('📧 正在发送…');
+  try {
+    await API.post('/api/send-email', {});
+    SFX.success();
+    showToast('✅ 已发送到邮箱');
+  } catch (e) {
+    SFX.error();
+    showToast('❌ 发送失败：' + e.message);
+  }
+});
+
+$('modalView').addEventListener('click', () => {
+  closeModal();
+  window.location.href = 'reports.html';
+});
+
+/* ── Load Stats ── */
+async function loadStats() {
+  try {
+    const [wl, pool] = await Promise.all([
+      API.get('/api/watchlist'),
+      API.get('/api/pool'),
+    ]);
+    $('pulseWatch').textContent = (wl.stocks || []).length;
+    $('pulsePool').textContent = (pool.tracking || []).length;
+  } catch (e) { /* ignore */ }
+
+  try {
+    const quotes = await API.get('/api/quotes');
+    const qs = quotes.quotes || [];
+    let up = 0, down = 0;
+    qs.forEach(q => {
+      const n = parseFloat(q.change_pct);
+      if (!isNaN(n)) { n > 0 ? up++ : n < 0 ? down++ : null; }
+    });
+    $('pulseUp').textContent = up;
+    $('pulseDown').textContent = down;
+  } catch (e) { /* ignore */ }
+
+  // Load recent reviews
+  try {
+    const data = await API.get('/api/reports');
+    const reports = (data.reports || []).slice(0, 5);
+    if (reports.length > 0) {
+      $('recentCard').style.display = '';
+      const timeline = $('recentTimeline');
+      timeline.innerHTML = '<div class="recent-timeline">' + reports.map((r, i) => {
+        const dateStr = r.filename.replace('复盘报告_', '').replace('.docx', '');
+        const formatted = dateStr.length === 8
+          ? `${dateStr.slice(0,4)}-${dateStr.slice(4,6)}-${dateStr.slice(6)}`
+          : dateStr;
+        return `<div class="recent-item" onclick="window.location.href='report-detail.html?file=${encodeURIComponent(r.filename)}'">
+          <div class="recent-dot${i === 0 ? ' latest' : ''}">${i === 0 ? '●' : '○'}</div>
+          <div class="recent-info">
+            <div class="recent-date">${formatted}</div>
+            <div class="recent-label">复盘报告</div>
+          </div>
+          <span class="recent-arrow">›</span>
+        </div>`;
+      }).join('') + '</div>';
+    }
+  } catch (e) { /* ignore */ }
+}
+
+/* ── 页面加载时检查是否有复盘正在运行 ── */
+(async function checkRunning() {
+  try {
+    const res = await fetch('/api/review/status');
+    const data = await res.json();
+    if (data.running) {
+      state.reviewing = true;
+      startBtn.disabled = true;
+      startBtn.textContent = '复盘中…';
+      startCard.classList.add('running');
+      $('cardTitle').textContent = '正在复盘…';
+      $('cardDesc').textContent = '检测到复盘正在进行，自动跟踪进度…';
+      progressArea.classList.add('visible');
+      reviewLog.classList.add('visible');
+      pollReviewStatus();
+    }
+  } catch (e) { /* ignore */ }
+})();
+
+loadStats();
+setInterval(loadStats, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分析报告 — 智能复盘系统</title>
+<link rel="stylesheet" href="common.css">
+<style>
+/* ── shadcn/ui inspired tokens ── */
+:root {
+  --report-card-bg: #ffffff;
+  --report-card-border: rgba(0,0,0,0.06);
+  --report-card-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  --report-card-shadow-hover: 0 8px 24px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+  --report-muted: #71717a;
+  --report-muted-light: #a1a1aa;
+  --report-ring: rgba(0,122,255,0.4);
+}
+
+.page-hero {
+  background: linear-gradient(180deg, #0a1628 0%, #0d2137 100%);
+  color: #fff;
+  padding: 60px 48px 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 120px;
+  background: linear-gradient(transparent, #F5F5F7);
+  z-index: 1;
+}
+
+.page-hero-content { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; }
+.page-hero h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 12px; }
+.page-hero p { font-size: 21px; color: rgba(255,255,255,0.6); font-weight: 400; }
+
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; color: var(--blue); margin-bottom: 24px;
+  text-decoration: none; transition: color 0.2s;
+}
+.back-link:hover { color: var(--blue-hover); }
+
+.hero-stat-inline {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 20px; padding: 8px 16px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 20px; font-size: 14px;
+  color: rgba(255,255,255,0.7);
+  position: relative; z-index: 2;
+}
+
+.hero-stat-inline strong {
+  color: #fff; font-weight: 600;
+}
+
+/* ── Body ── */
+.page-body {
+  max-width: 1200px; margin: 0 auto;
+  padding: 32px 48px 60px;
+  background: #F5F5F7;
+  min-height: 60vh;
+}
+
+/* ── Report Grid ── */
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 18px;
+}
+
+.report-card {
+  background: var(--report-card-bg);
+  background-image: linear-gradient(to top, rgba(0,122,255,0.02), transparent 60%);
+  border: 1px solid var(--report-card-border);
+  border-radius: 14px;
+  padding: 24px;
+  transition: all 0.25s var(--ease);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  box-shadow: var(--report-card-shadow);
+}
+
+.report-card:hover {
+  border-color: var(--gray-300);
+  box-shadow: var(--report-card-shadow-hover);
+  transform: translateY(-3px);
+  cursor: pointer;
+}
+
+.report-card-icon {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--purple-50), var(--blue-50));
+  border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.report-card:hover .report-card-icon {
+  transform: scale(1.05);
+  background: linear-gradient(135deg, var(--purple-light), var(--blue-light));
+}
+
+.report-card-info { flex: 1; min-width: 0; }
+
+.report-card-date {
+  font-size: 16px; font-weight: 600;
+  color: var(--gray-900); margin-bottom: 4px;
+}
+
+.report-card-meta {
+  font-size: 13px; color: var(--gray-500);
+}
+
+/* ── Report Card Actions ── */
+.report-card-actions {
+  display: flex; gap: 8px; margin-top: 12px;
+}
+
+.report-card-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 14px; font-size: 12px; font-weight: 500;
+  border-radius: 8px; border: 1px solid var(--gray-200);
+  background: #fff; color: var(--gray-700);
+  cursor: pointer; font-family: inherit;
+  transition: all 0.2s var(--ease);
+}
+.report-card-btn:hover {
+  border-color: var(--blue); color: var(--blue);
+  background: var(--blue-50);
+}
+.report-card-btn.primary {
+  background: var(--blue); color: #fff;
+  border-color: var(--blue);
+}
+.report-card-btn.primary:hover {
+  background: var(--blue-hover);
+}
+
+/* ── Archive Year Section ── */
+.archive-year {
+  margin-bottom: 28px;
+}
+
+.archive-year-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px; margin-bottom: 0;
+  background: #fff; border: 1px solid var(--gray-200);
+  border-radius: 12px; cursor: pointer;
+  transition: all 0.2s var(--ease);
+  user-select: none;
+}
+
+.archive-year-header:hover {
+  background: var(--gray-50);
+  border-color: var(--gray-300);
+}
+
+.archive-year-header.open {
+  border-radius: 12px 12px 0 0;
+  border-bottom-color: var(--gray-100);
+}
+
+.archive-year-arrow {
+  font-size: 12px; color: var(--gray-400);
+  transition: transform 0.2s var(--ease);
+  flex-shrink: 0;
+}
+
+.archive-year-header.open .archive-year-arrow {
+  transform: rotate(90deg);
+}
+
+.archive-year-label {
+  font-size: 18px; font-weight: 700;
+  color: var(--gray-900); flex: 1;
+}
+
+.archive-year-count {
+  font-size: 12px; color: var(--gray-500);
+  background: var(--gray-100);
+  padding: 2px 10px; border-radius: 12px;
+  font-weight: 500;
+}
+
+.archive-year-body {
+  display: none;
+  border: 1px solid var(--gray-200);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  background: var(--gray-50);
+  padding: 18px;
+}
+
+.archive-year-body.open {
+  display: block;
+}
+
+/* ── Archive Month Section ── */
+.archive-month {
+  margin-bottom: 16px;
+}
+
+.archive-month:last-child { margin-bottom: 0; }
+
+.archive-month-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; margin-bottom: 0;
+  background: #fff; border: 1px solid var(--gray-200);
+  border-radius: 10px; cursor: pointer;
+  transition: all 0.2s var(--ease);
+  user-select: none;
+}
+
+.archive-month-header:hover {
+  background: var(--gray-50);
+  border-color: var(--gray-300);
+}
+
+.archive-month-header.open {
+  border-radius: 10px 10px 0 0;
+  border-bottom-color: var(--gray-100);
+}
+
+.archive-month-arrow {
+  font-size: 11px; color: var(--gray-400);
+  transition: transform 0.2s var(--ease);
+  flex-shrink: 0;
+}
+
+.archive-month-header.open .archive-month-arrow {
+  transform: rotate(90deg);
+}
+
+.archive-month-label {
+  font-size: 15px; font-weight: 600;
+  color: var(--gray-800); flex: 1;
+}
+
+.archive-month-count {
+  font-size: 11px; color: var(--gray-500);
+  background: var(--gray-100);
+  padding: 2px 8px; border-radius: 10px;
+}
+
+.archive-month-body {
+  display: none;
+  border: 1px solid var(--gray-200);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  background: #fff;
+  padding: 14px;
+}
+
+.archive-month-body.open {
+  display: block;
+}
+
+/* ── Report Grid (inside month) ── */
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+}
+
+/* ── Quick Nav (year sidebar dots) ── */
+.archive-quick-nav {
+  position: fixed; right: 24px; top: 50%;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column;
+  gap: 8px; z-index: 50;
+}
+
+.archive-quick-dot {
+  width: 32px; height: 32px;
+  border-radius: 50%; background: #fff;
+  border: 1px solid var(--gray-200);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600; color: var(--gray-600);
+  cursor: pointer; transition: all 0.2s;
+  text-decoration: none;
+}
+
+.archive-quick-dot:hover {
+  background: var(--blue); color: #fff;
+  border-color: var(--blue);
+  transform: scale(1.1);
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .page-hero { padding: 48px 28px 36px; }
+  .page-body { padding: 24px 28px 48px; }
+  .archive-quick-nav { display: none; }
+}
+
+@media (max-width: 640px) {
+  .page-hero h1 { font-size: 36px; }
+  .page-body { padding: 16px 16px 36px; }
+  .report-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Reports Toolbar ── */
+.reports-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.reports-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+  max-width: 320px;
+}
+
+.reports-filters {
+  display: flex;
+  gap: 6px;
+}
+
+.filter-btn {
+  padding: 7px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gray-600);
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+  font-family: inherit;
+}
+
+.filter-btn:hover { border-color: var(--gray-300); background: var(--gray-50); }
+.filter-btn.active {
+  color: var(--blue);
+  background: var(--blue-50);
+  border-color: var(--blue);
+}
+
+.reports-sort-wrap {
+  margin-left: auto;
+}
+
+.sort-select {
+  padding: 7px 30px 7px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gray-700);
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%238E8E93' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  transition: all 0.2s var(--ease);
+}
+
+.sort-select:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(0,122,255,0.1);
+}
+
+/* ── Report Card Preview ── */
+.report-card-preview {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: var(--gray-900);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 12px;
+  line-height: 1.6;
+  z-index: 10;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  animation: preview-in 0.2s var(--ease);
+}
+
+@keyframes preview-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.report-card:hover .report-card-preview { display: block; }
+
+.report-card {
+  position: relative;
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav" role="navigation" aria-label="主导航">
+  <a href="index.html" class="nav-logo" aria-label="返回首页">
+    <span class="nav-logo-icon">复</span>
+    智能复盘系统
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="review.html">智能复盘</a></li>
+    <li><a href="watchlist.html">自选监控</a></li>
+    <li><a href="pool.html">潜力追踪</a></li>
+    <li><a href="reports.html" class="active" aria-current="page">分析报告</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-market-status" id="marketStatus">
+      <span class="dot"></span>
+      <span id="marketStatusText">市场状态</span>
+    </div>
+    <span class="nav-date" id="navDate"></span>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="page-hero" role="banner">
+  <div class="page-hero-content page-content">
+    <div class="breadcrumb">
+      <a href="index.html">首页</a><span class="sep">›</span><span class="current">分析报告</span>
+    </div>
+    <h1>分析报告</h1>
+    <p>查看历史复盘报告，支持邮件发送</p>
+    <div class="hero-stat-inline">
+      📄 共 <strong id="reportCount">0</strong> 份报告
+    </div>
+  </div>
+</div>
+
+<!-- Body -->
+<div class="page-body" role="main">
+  <!-- Search & Filter Bar -->
+  <div class="reports-toolbar" id="reportsToolbar" style="display:none">
+    <div class="reports-search-wrap">
+      <input class="search-input" id="reportSearch" type="text" placeholder="搜索报告日期…" autocomplete="off" aria-label="搜索报告">
+      <span class="search-icon">⌕</span>
+    </div>
+    <div class="reports-filters">
+      <button class="filter-btn active" data-filter="all">全部</button>
+      <button class="filter-btn" data-filter="week">本周</button>
+      <button class="filter-btn" data-filter="month">本月</button>
+    </div>
+    <div class="reports-sort-wrap">
+      <select class="sort-select" id="reportSort" aria-label="排序">
+        <option value="newest">最新在前</option>
+        <option value="oldest">最早在前</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="archiveContainer">
+    <div class="empty-state" style="grid-column:1/-1" role="status">
+      <div class="empty-state-icon" aria-hidden="true">📄</div>
+      <div class="empty-state-text">暂无分析报告</div>
+      <div class="empty-state-hint">运行复盘后自动生成报告</div>
+    </div>
+  </div>
+  <div class="archive-quick-nav" id="quickNav"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="alert" aria-live="polite"></div>
+<!-- Footer -->
+<footer class="footer" role="contentinfo">Stock Review v2.6 · 数据来源 baostock / stock-api</footer>
+
+<script src="common.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const MONTH_NAMES = ['', '1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+const state = { reports: [], filtered: [], archive: {}, filter: 'all', sort: 'newest', search: '' };
+
+/* ── Load Reports ── */
+async function loadReports() {
+  try {
+    const data = await API.get('/api/reports');
+    state.reports = data.reports || [];
+    if (state.reports.length > 0) $('reportsToolbar').style.display = '';
+    applyFilters();
+  } catch (e) { console.error('报告列表加载失败:', e); }
+}
+
+/* ── Filter & Sort ── */
+function applyFilters() {
+  let reports = [...state.reports];
+  const now = new Date();
+
+  // Search filter
+  if (state.search) {
+    const q = state.search.toLowerCase();
+    reports = reports.filter(r => r.filename.toLowerCase().includes(q));
+  }
+
+  // Time filter
+  if (state.filter === 'week') {
+    const weekAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
+    reports = reports.filter(r => {
+      const d = extractDate(r.filename);
+      return d && d >= weekAgo;
+    });
+  } else if (state.filter === 'month') {
+    const monthAgo = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+    reports = reports.filter(r => {
+      const d = extractDate(r.filename);
+      return d && d >= monthAgo;
+    });
+  }
+
+  // Sort
+  if (state.sort === 'oldest') {
+    reports.reverse();
+  }
+
+  state.filtered = reports;
+  buildArchive();
+  renderArchive();
+}
+
+function extractDate(filename) {
+  const match = filename.match(/(\d{8})/);
+  if (!match) return null;
+  const s = match[1];
+  return new Date(parseInt(s.slice(0,4)), parseInt(s.slice(4,6)) - 1, parseInt(s.slice(6)));
+}
+
+/* ── Build Archive Tree (year → month → [reports]) ── */
+function buildArchive() {
+  const archive = {};
+  (state.filtered.length !== undefined ? state.filtered : state.reports).forEach(r => {
+    const y = r.year || '未知';
+    const m = r.month || '未知';
+    if (!archive[y]) archive[y] = {};
+    if (!archive[y][m]) archive[y][m] = [];
+    archive[y][m].push(r);
+  });
+  state.archive = archive;
+}
+
+/* ── Render Archive ── */
+function renderArchive() {
+  const container = $('archiveContainer');
+  const quickNav = $('quickNav');
+  const displayReports = state.filtered.length !== undefined ? state.filtered : state.reports;
+  $('reportCount').textContent = displayReports.length;
+
+  const years = Object.keys(state.archive).sort().reverse();
+  if (years.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📄</div><div class="empty-state-text">暂无复盘报告</div><div class="empty-state-hint">运行复盘后自动生成报告</div></div>';
+    quickNav.innerHTML = '';
+    return;
+  }
+
+  // Quick nav dots
+  quickNav.innerHTML = years.map(y =>
+    `<a class="archive-quick-dot" href="#year-${y}" title="${y}年">${y.slice(2)}</a>`
+  ).join('');
+
+  let html = '';
+  const currentYear = new Date().getFullYear().toString();
+  const currentMonth = String(new Date().getMonth() + 1).padStart(2, '0');
+
+  years.forEach(y => {
+    const months = Object.keys(state.archive[y]).sort().reverse();
+    const yearTotal = months.reduce((sum, m) => sum + state.archive[y][m].length, 0);
+    const yearOpen = y === currentYear ? ' open' : '';
+
+    html += `<div class="archive-year" id="year-${y}">
+      <div class="archive-year-header${yearOpen}" onclick="toggleYear(this)">
+        <span class="archive-year-arrow">▶</span>
+        <span class="archive-year-label">${y}年</span>
+        <span class="archive-year-count">${yearTotal} 份报告</span>
+      </div>
+      <div class="archive-year-body${yearOpen}">`;
+
+    months.forEach(m => {
+      const reports = state.archive[y][m];
+      const monthOpen = (y === currentYear && m === currentMonth) ? ' open' : '';
+
+      html += `<div class="archive-month">
+        <div class="archive-month-header${monthOpen}" onclick="toggleMonth(this)">
+          <span class="archive-month-arrow">▶</span>
+          <span class="archive-month-label">${MONTH_NAMES[parseInt(m)] || m + '月'}</span>
+          <span class="archive-month-count">${reports.length} 份</span>
+        </div>
+        <div class="archive-month-body${monthOpen}">
+          <div class="report-grid">`;
+
+      reports.forEach((r, i) => {
+        const dateStr = r.filename.replace('复盘报告_', '').replace('.docx', '');
+        const formattedDate = dateStr.length === 8
+          ? `${dateStr.slice(0,4)}-${dateStr.slice(4,6)}-${dateStr.slice(6)}`
+          : dateStr;
+
+        html += `<div class="report-card" onclick="viewReport('${escapeHtml(r.filename)}')">
+          <div class="report-card-icon">📊</div>
+          <div class="report-card-info">
+            <div class="report-card-date">${formattedDate}</div>
+            <div class="report-card-meta">${r.size_kb} KB · 分析报告</div>
+            <div class="report-card-actions">
+              <button class="report-card-btn primary" data-action="view" data-file="${escapeHtml(r.filename)}">📋 查看报告</button>
+              <button class="report-card-btn" data-action="email" data-file="${escapeHtml(r.filename)}">📧 发送到邮箱</button>
+              <button class="report-card-btn" data-action="delete" data-file="${escapeHtml(r.filename)}" style="color:var(--red);border-color:rgba(239,68,68,0.2);">🗑 删除</button>
+            </div>
+          </div>
+        </div>`;
+      });
+
+      html += `</div></div></div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  container.innerHTML = html;
+  bindActions();
+}
+
+/* ── Toggle Accordion ── */
+function toggleYear(header) {
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+}
+
+function toggleMonth(header) {
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+}
+
+/* ── Navigation ── */
+function viewReport(filename) {
+  window.location.href = 'report-detail.html?file=' + encodeURIComponent(filename);
+}
+
+/* ── Bind Button Actions ── */
+function bindActions() {
+  // View buttons
+  document.querySelectorAll('[data-action="view"]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      viewReport(btn.dataset.file);
+    });
+  });
+
+  // Email buttons
+  document.querySelectorAll('[data-action="email"]').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const file = btn.dataset.file;
+      btn.disabled = true;
+      btn.textContent = '发送中…';
+      try {
+        await API.post('/api/send-email', { file });
+        SFX.success();
+        showToast('✅ 已发送到邮箱');
+      } catch (err) {
+        SFX.error();
+        showToast('❌ 发送失败：' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📧 发送到邮箱';
+      }
+    });
+  });
+
+  // Delete buttons
+  document.querySelectorAll('[data-action="delete"]').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const file = btn.dataset.file;
+      const dateStr = file.replace('复盘报告_', '').replace('.docx', '');
+      const formattedDate = dateStr.length === 8
+        ? `${dateStr.slice(0,4)}-${dateStr.slice(4,6)}-${dateStr.slice(6)}`
+        : dateStr;
+      if (!confirm(`确定要删除 ${formattedDate} 的复盘报告吗？此操作不可撤销。`)) return;
+
+      const card = btn.closest('.report-card');
+      btn.disabled = true;
+      btn.textContent = '删除中…';
+      try {
+        await API.del('/api/report/' + encodeURIComponent(file));
+        card.style.transition = 'all 0.3s ease';
+        card.style.opacity = '0';
+        card.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+          card.remove();
+          // 更新计数
+          const monthBody = card.closest('.archive-month-body');
+          if (monthBody) {
+            const count = monthBody.querySelectorAll('.report-card').length;
+            const monthHeader = monthBody.previousElementSibling;
+            const monthCount = monthHeader.querySelector('.archive-month-count');
+            if (monthCount) monthCount.textContent = count + ' 份';
+            // 更新年份计数
+            const yearBody = card.closest('.archive-year-body');
+            if (yearBody) {
+              const yearTotal = yearBody.querySelectorAll('.report-card').length;
+              const yearHeader = yearBody.previousElementSibling;
+              const yearCount = yearHeader.querySelector('.archive-year-count');
+              if (yearCount) yearCount.textContent = yearTotal + ' 份报告';
+            }
+          }
+          $('reportCount').textContent = document.querySelectorAll('.report-card').length;
+        }, 300);
+        showToast('✅ 报告已删除');
+      } catch (err) {
+        showToast('❌ 删除失败：' + err.message);
+        btn.disabled = false;
+        btn.textContent = '🗑 删除';
+      }
+    });
+  });
+}
+
+/* ── Search ── */
+let searchTimer = null;
+$('reportSearch').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    state.search = $('reportSearch').value.trim();
+    applyFilters();
+  }, 250);
+});
+
+/* ── Filter Buttons ── */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.filter = btn.dataset.filter;
+    applyFilters();
+  });
+});
+
+/* ── Sort ── */
+$('reportSort').addEventListener('change', (e) => {
+  state.sort = e.target.value;
+  applyFilters();
+});
+
+loadReports();
+</script>
+</body>
+</html>

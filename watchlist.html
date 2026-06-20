@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自选监控 — 智能复盘系统</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.page-hero {
+  background: linear-gradient(180deg, #0a1628 0%, #0d2137 100%);
+  color: #fff;
+  padding: 60px 48px 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: linear-gradient(transparent, #F5F5F7);
+  z-index: 1;
+}
+
+.page-hero-content { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; }
+.page-hero h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 12px; }
+.page-hero p { font-size: 21px; color: rgba(255,255,255,0.6); font-weight: 400; }
+
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; color: var(--blue); margin-bottom: 24px;
+  text-decoration: none; transition: color 0.2s;
+}
+.back-link:hover { color: var(--blue-hover); }
+
+/* ── Summary Stats (in hero) ── */
+.hero-stats {
+  display: flex; gap: 16px; margin-top: 28px; flex-wrap: wrap;
+  position: relative; z-index: 2;
+}
+
+.hero-stat {
+  padding: 16px 24px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  text-align: center;
+  min-width: 100px;
+}
+
+.hero-stat-value {
+  font-size: 28px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.hero-stat-label {
+  font-size: 12px; color: rgba(255,255,255,0.5);
+  margin-top: 4px; font-weight: 500;
+}
+
+/* ── Main ── */
+.page-body {
+  max-width: 1200px; margin: 0 auto;
+  padding: 32px 48px 60px;
+  background: #F5F5F7;
+  min-height: 60vh;
+}
+
+.watchlist-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ── Table Card ── */
+.table-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-200);
+  overflow: hidden;
+}
+
+.table-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.table-card-header h2 {
+  font-size: 17px; font-weight: 600; color: var(--gray-900);
+}
+
+.table-card-header .count-badge {
+  font-size: 12px; font-weight: 600;
+  padding: 4px 12px; border-radius: 10px;
+  background: var(--gray-100); color: var(--gray-500);
+}
+
+.quote-table-wrap {
+  overflow-x: auto;
+}
+
+.quote-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 13px; table-layout: fixed;
+}
+
+.quote-table th {
+  text-align: left; padding: 10px 16px;
+  font-weight: 600; color: var(--gray-500);
+  border-bottom: 1px solid var(--gray-200);
+  font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.4px; white-space: nowrap;
+  position: sticky; top: 0; background: #fff; z-index: 1;
+}
+
+.quote-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--gray-100);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+.quote-table tr { transition: all 0.15s; }
+.quote-table tr:hover td { background: var(--gray-50); }
+.quote-table tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--blue); }
+
+.col-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.col-code { color: var(--gray-500); font-size: 12px; }
+.col-price { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.btn-del {
+  background: none; border: none;
+  color: var(--gray-300); cursor: pointer;
+  font-size: 14px; padding: 4px 8px;
+  border-radius: 4px; transition: all 0.2s; opacity: 0;
+}
+
+.quote-table tr:hover .btn-del { opacity: 1; }
+.btn-del:hover { color: var(--red); background: var(--red-50); }
+
+.table-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 24px;
+  border-top: 1px solid var(--gray-100);
+}
+
+.table-footer-count {
+  font-size: 12px; color: var(--gray-500); font-weight: 500;
+}
+
+.btn-refresh {
+  font-size: 13px; color: var(--blue);
+  background: none; border: none; cursor: pointer;
+  font-family: inherit; padding: 6px 14px;
+  border-radius: 6px; transition: all 0.2s var(--ease);
+  font-weight: 500;
+}
+
+.btn-refresh:hover { background: var(--blue-light); }
+.btn-refresh:active { transform: scale(0.97); }
+
+/* Row animations */
+.stock-row-enter { animation: row-fade-in 0.25s ease; }
+
+@keyframes row-fade-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stock-row-exit { animation: row-slide-out 0.25s ease forwards; }
+
+@keyframes row-slide-out {
+  to { opacity: 0; transform: translateX(16px); }
+}
+
+.stock-row-flash { animation: row-flash 0.6s ease; }
+
+@keyframes row-flash {
+  0% { background: rgba(0,122,255,0.1); }
+  100% { background: transparent; }
+}
+
+/* ── Sidebar ── */
+.sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+.search-card {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-200);
+}
+
+.search-card h3 {
+  font-size: 14px; font-weight: 600;
+  color: var(--gray-900); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.search-dropdown {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+  background: #fff; border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg); z-index: 50;
+  max-height: 260px; overflow-y: auto; display: none;
+  animation: dropdown-enter 0.15s ease;
+}
+
+@keyframes dropdown-enter {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.search-dropdown.open { display: block; }
+
+.dropdown-item {
+  padding: 10px 14px; font-size: 13px;
+  cursor: pointer; display: flex;
+  justify-content: space-between; align-items: center;
+  transition: all 0.15s;
+}
+
+.dropdown-item:hover { background: var(--blue-50); }
+.dropdown-item .di-name { font-weight: 500; }
+.dropdown-item .di-market {
+  font-size: 10px; font-weight: 600;
+  padding: 2px 6px; border-radius: 4px;
+  background: var(--gray-100); color: var(--gray-500); margin-left: 6px;
+}
+.dropdown-item .di-code { color: var(--gray-500); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* Summary card */
+.summary-card {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-200);
+}
+
+.summary-card h3 {
+  font-size: 14px; font-weight: 600;
+  color: var(--gray-900); margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.summary-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+}
+
+.summary-item {
+  padding: 14px; background: var(--gray-50);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  border: 1px solid var(--gray-100);
+  transition: var(--transition);
+}
+
+.summary-item:hover { border-color: var(--gray-200); background: #fff; }
+
+.summary-value {
+  font-size: 22px; font-weight: 700;
+  font-variant-numeric: tabular-nums; line-height: 1.2;
+}
+
+.summary-label {
+  font-size: 11px; color: var(--gray-500);
+  margin-top: 3px; font-weight: 500;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .watchlist-layout { grid-template-columns: 1fr; }
+  .page-hero { padding: 48px 28px 36px; }
+  .page-body { padding: 24px 28px 48px; }
+}
+
+@media (max-width: 640px) {
+  .page-hero h1 { font-size: 36px; }
+  .page-body { padding: 16px 16px 36px; }
+  .hero-stats { gap: 10px; }
+  .hero-stat { padding: 12px 16px; min-width: 80px; }
+  .hero-stat-value { font-size: 22px; }
+}
+
+/* ── View Toggle ── */
+.view-toggle {
+  display: flex;
+  background: var(--gray-100);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.view-btn {
+  padding: 5px 10px;
+  font-size: 13px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--gray-500);
+  transition: all 0.2s var(--ease);
+  font-family: inherit;
+  line-height: 1;
+}
+
+.view-btn.active {
+  background: #fff;
+  color: var(--gray-800);
+  box-shadow: var(--shadow-xs);
+}
+
+.view-btn:hover:not(.active) { color: var(--gray-700); }
+
+/* ── Sort Arrow ── */
+.sort-arrow {
+  font-size: 10px;
+  color: var(--gray-400);
+  margin-left: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+th:hover .sort-arrow,
+th .sort-arrow.active {
+  opacity: 1;
+}
+
+/* ── Mini Bar ── */
+.mini-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mini-bar {
+  width: 48px;
+  height: 4px;
+  background: var(--gray-150);
+  border-radius: 2px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.mini-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s var(--ease);
+}
+
+/* ── Group View ── */
+.group-section {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.group-section:last-child { border-bottom: none; }
+
+.group-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.group-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.group-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--gray-500);
+  background: var(--gray-100);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.group-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.group-item:hover { background: var(--gray-50); }
+
+.group-item-name {
+  flex: 1;
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-item-code {
+  color: var(--gray-500);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  width: 70px;
+}
+
+.group-item-price {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  width: 80px;
+  text-align: right;
+}
+
+.group-item-change {
+  width: 90px;
+  text-align: right;
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav" role="navigation" aria-label="主导航">
+  <a href="index.html" class="nav-logo" aria-label="返回首页">
+    <span class="nav-logo-icon">复</span>
+    智能复盘系统
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="review.html">智能复盘</a></li>
+    <li><a href="watchlist.html" class="active" aria-current="page">自选监控</a></li>
+    <li><a href="pool.html">潜力追踪</a></li>
+    <li><a href="reports.html">分析报告</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-market-status" id="marketStatus">
+      <span class="dot"></span>
+      <span id="marketStatusText">市场状态</span>
+    </div>
+    <span class="nav-date" id="navDate"></span>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="page-hero" role="banner">
+  <div class="page-hero-content page-content">
+    <div class="breadcrumb">
+      <a href="index.html">首页</a><span class="sep">›</span><span class="current">自选监控</span>
+    </div>
+    <h1>自选监控</h1>
+    <p>实时追踪你的自选股，涨跌一目了然</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-value text-up" id="heroUp">0</div>
+        <div class="hero-stat-label">上涨</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value text-flat" id="heroFlat">0</div>
+        <div class="hero-stat-label">平盘</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value text-down" id="heroDown">0</div>
+        <div class="hero-stat-label">下跌</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value" id="heroTotal" style="color:#fff">0</div>
+        <div class="hero-stat-label">自选股</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Body -->
+<div class="page-body" role="main">
+  <div class="watchlist-layout">
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-card-header">
+        <h2>行情列表</h2>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="view-toggle" id="viewToggle">
+            <button class="view-btn active" data-view="table" title="表格视图">☰</button>
+            <button class="view-btn" data-view="group" title="按涨跌分组">▦</button>
+          </div>
+          <span class="count-badge" id="countBadge">0 只</span>
+        </div>
+      </div>
+      <!-- Table View -->
+      <div id="tableView">
+        <div class="quote-table-wrap">
+          <table class="quote-table" aria-label="自选股行情列表">
+            <thead>
+              <tr>
+                <th style="width:22%;cursor:pointer" data-sort="name">名称<span class="sort-arrow" id="sort-name"></span></th>
+                <th style="width:16%">代码</th>
+                <th style="width:16%;cursor:pointer" data-sort="price">最新价<span class="sort-arrow" id="sort-price"></span></th>
+                <th style="width:16%;cursor:pointer" data-sort="change">涨跌幅<span class="sort-arrow" id="sort-change"></span></th>
+                <th style="width:18%;cursor:pointer" data-sort="amount">成交额<span class="sort-arrow" id="sort-amount"></span></th>
+                <th style="width:12%"></th>
+              </tr>
+            </thead>
+            <tbody id="quoteBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Group View -->
+      <div id="groupView" style="display:none">
+        <div id="groupContent"></div>
+      </div>
+      <div class="table-footer">
+        <span class="table-footer-count" id="wlCount">--</span>
+        <button class="btn-refresh" id="btnRefreshQuotes" aria-label="刷新行情" aria-describedby="refresh-desc">↻ 刷新行情</button>
+        <span id="refresh-desc" class="sr-only">点击刷新自选股行情数据</span>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="search-card">
+        <h3>🔍 添加股票</h3>
+        <div class="search-wrap">
+          <input class="search-input" id="searchInput" type="text" placeholder="搜索股票名称或代码…" autocomplete="off" aria-label="搜索股票名称或代码">
+          <span class="search-icon">⌕</span>
+          <div class="search-dropdown" id="searchDropdown" role="listbox" aria-label="搜索结果"></div>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <h3>📊 涨跌分布</h3>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <div class="summary-value text-up" id="qsUpCount">0</div>
+            <div class="summary-label">上涨</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-value text-flat" id="qsFlatCount">0</div>
+            <div class="summary-label">平盘</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-value text-down" id="qsDownCount">0</div>
+            <div class="summary-label">下跌</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+<!-- Footer -->
+<footer class="footer" role="contentinfo">Stock Review v2.6 · 数据来源 baostock / stock-api</footer>
+
+<script src="common.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const state = { watchlist: [], quotes: [], view: 'table', sortKey: null, sortDir: 'asc' };
+
+/* ── Load Data ── */
+async function loadWatchlist() {
+  try {
+    const data = await API.get('/api/watchlist');
+    state.watchlist = data.stocks || [];
+    renderWatchlist();
+  } catch (e) { console.error('加载自选股失败:', e); }
+}
+
+async function loadQuotes() {
+  const btn = $('btnRefreshQuotes');
+  btn.textContent = '刷新中…';
+  btn.disabled = true;
+  try {
+    const data = await API.get('/api/quotes');
+    state.quotes = data.quotes || [];
+    renderWatchlist();
+  } catch (e) { console.error('行情加载失败:', e); }
+  btn.textContent = '↻ 刷新行情';
+  btn.disabled = false;
+}
+
+/* ── Render ── */
+function renderWatchlist() {
+  const quotes = state.quotes;
+  const wl = state.watchlist;
+
+  $('countBadge').textContent = wl.length + ' 只';
+  $('heroTotal').textContent = wl.length;
+
+  if (wl.length === 0) {
+    $('quoteBody').innerHTML = '<tr><td colspan="6"><div class="empty-state" role="status"><div class="empty-state-icon" aria-hidden="true">📋</div><div class="empty-state-text">暂无自选股</div><div class="empty-state-hint">搜索股票名称或代码添加</div></div></td></tr>';
+    $('groupContent').innerHTML = '<div class="empty-state" role="status"><div class="empty-state-icon" aria-hidden="true">📋</div><div class="empty-state-text">暂无自选股</div></div>';
+    $('wlCount').textContent = '共 0 只';
+    $('heroUp').textContent = '0';
+    $('heroFlat').textContent = '0';
+    $('heroDown').textContent = '0';
+    $('qsUpCount').textContent = '0';
+    $('qsFlatCount').textContent = '0';
+    $('qsDownCount').textContent = '0';
+    return;
+  }
+
+  let upCount = 0, flatCount = 0, downCount = 0;
+  quotes.forEach(q => {
+    const n = parseFloat(q.change_pct);
+    if (isNaN(n) || n === 0) flatCount++;
+    else if (n > 0) upCount++;
+    else downCount++;
+  });
+
+  $('heroUp').textContent = upCount;
+  $('heroFlat').textContent = flatCount;
+  $('heroDown').textContent = downCount;
+  $('qsUpCount').textContent = upCount;
+  $('qsFlatCount').textContent = flatCount;
+  $('qsDownCount').textContent = downCount;
+
+  // Merge data
+  const merged = wl.map(stock => {
+    const q = quotes.find(q => q.code === stock.code) || {};
+    return { ...stock, price: q.close || q.price || null, change_pct: q.change_pct ?? null, amount: q.amount || q.volume || null };
+  });
+
+  // Sort
+  const sorted = sortData(merged);
+
+  // Table view
+  renderTableView(sorted);
+  // Group view
+  renderGroupView(sorted);
+
+  $('wlCount').textContent = `共 ${wl.length} 只`;
+}
+
+function sortData(data) {
+  if (!state.sortKey) return data;
+  const dir = state.sortDir === 'asc' ? 1 : -1;
+  return [...data].sort((a, b) => {
+    let va, vb;
+    switch (state.sortKey) {
+      case 'name': va = a.name || ''; vb = b.name || ''; return dir * va.localeCompare(vb, 'zh');
+      case 'price': va = Number(a.price) || 0; vb = Number(b.price) || 0; return dir * (va - vb);
+      case 'change': va = parseFloat(a.change_pct) || 0; vb = parseFloat(b.change_pct) || 0; return dir * (va - vb);
+      case 'amount': va = Number(a.amount) || 0; vb = Number(b.amount) || 0; return dir * (va - vb);
+      default: return 0;
+    }
+  });
+}
+
+function renderTableView(data) {
+  const body = $('quoteBody');
+  body.innerHTML = '';
+
+  const maxChange = Math.max(...data.map(d => Math.abs(parseFloat(d.change_pct) || 0)), 1);
+
+  data.forEach((stock, i) => {
+    const price = stock.price;
+    const change = stock.change_pct;
+    const amount = formatAmount(stock.amount);
+    const cls = changeClass(change);
+    const tagCls = changeTagClass(change);
+    const changeNum = parseFloat(change) || 0;
+    const barWidth = Math.min(Math.abs(changeNum) / maxChange * 100, 100);
+    const barColor = changeNum > 0 ? 'var(--red)' : changeNum < 0 ? 'var(--green)' : 'var(--gray-300)';
+
+    const tr = document.createElement('tr');
+    tr.className = 'stock-row-enter';
+    tr.innerHTML = `
+      <td class="col-name">${escapeHtml(stock.name)}</td>
+      <td class="col-code">${escapeHtml(stock.code)}</td>
+      <td class="col-price ${cls}">${typeof price === 'number' ? price.toFixed(2) : price || '—'}</td>
+      <td>
+        <div class="mini-bar-wrap">
+          <span class="change-tag ${tagCls}">${changeStr(change)}</span>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:${barWidth}%;background:${barColor}"></div></div>
+        </div>
+      </td>
+      <td>${amount}</td>
+      <td><button class="btn-del" title="删除 ${escapeHtml(stock.name)}" data-code="${escapeHtml(stock.code)}" aria-label="删除 ${escapeHtml(stock.name)}">✕</button></td>
+    `;
+    body.appendChild(tr);
+  });
+
+  body.querySelectorAll('.btn-del').forEach(btn => {
+    btn.addEventListener('click', () => removeStock(btn.dataset.code));
+  });
+}
+
+function renderGroupView(data) {
+  const container = $('groupContent');
+  const groups = [
+    { label: '上涨', color: 'var(--red)', filter: d => parseFloat(d.change_pct) > 0 },
+    { label: '平盘', color: 'var(--gray-500)', filter: d => { const n = parseFloat(d.change_pct); return isNaN(n) || n === 0; } },
+    { label: '下跌', color: 'var(--green)', filter: d => parseFloat(d.change_pct) < 0 },
+  ];
+
+  let html = '';
+  groups.forEach(g => {
+    const items = data.filter(g.filter);
+    if (items.length === 0) return;
+    html += `<div class="group-section">
+      <div class="group-header">
+        <span class="group-dot" style="background:${g.color}"></span>
+        <span>${g.label}</span>
+        <span class="group-count">${items.length}</span>
+      </div>
+      <div class="group-items">`;
+    items.forEach(s => {
+      const cls = changeClass(s.change_pct);
+      const tagCls = changeTagClass(s.change_pct);
+      html += `<div class="group-item">
+        <span class="group-item-name">${escapeHtml(s.name)}</span>
+        <span class="group-item-code">${escapeHtml(s.code)}</span>
+        <span class="group-item-price ${cls}">${typeof s.price === 'number' ? s.price.toFixed(2) : s.price || '—'}</span>
+        <span class="group-item-change"><span class="change-tag ${tagCls}">${changeStr(s.change_pct)}</span></span>
+      </div>`;
+    });
+    html += '</div></div>';
+  });
+
+  if (!html) html = '<div class="empty-state"><div class="empty-state-text">暂无数据</div></div>';
+  container.innerHTML = html;
+}
+
+/* ── Remove ── */
+async function removeStock(code) {
+  const stock = state.watchlist.find(s => s.code === code);
+  const name = stock ? stock.name : code;
+
+  // Confirmation dialog
+  if (!confirm(`确定要删除 ${name} 吗？`)) return;
+
+  const row = document.querySelector(`[data-code="${code}"]`)?.closest('tr');
+  if (row) {
+    row.classList.add('stock-row-exit');
+    await new Promise(r => setTimeout(r, 250));
+  }
+  try {
+    await API.del('/api/watchlist/' + code);
+    state.watchlist = state.watchlist.filter(s => s.code !== code);
+    renderWatchlist();
+    SFX.notify();
+    showToast(`已删除 ${name}`);
+  } catch (e) {
+    SFX.error();
+    showToast('删除失败：' + e.message);
+    renderWatchlist();
+  }
+}
+
+/* ── Search ── */
+const searchInput = $('searchInput');
+const searchDropdown = $('searchDropdown');
+let searchTimer = null;
+
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  const q = searchInput.value.trim();
+  if (!q) { searchDropdown.classList.remove('open'); return; }
+
+  searchTimer = setTimeout(async () => {
+    try {
+      const data = await API.get('/api/search?q=' + encodeURIComponent(q));
+      const results = data.results || [];
+      if (results.length === 0) {
+        searchDropdown.innerHTML = '<div class="dropdown-item" style="color:var(--gray-400);cursor:default">未找到匹配结果</div>';
+        searchDropdown.classList.add('open');
+        return;
+      }
+
+      searchDropdown.innerHTML = results.map(s => `
+        <div class="dropdown-item" data-code="${escapeHtml(s.code)}" data-name="${escapeHtml(s.name)}" data-market="${escapeHtml(s.market || '')}" role="option" tabindex="-1">
+          <div>
+            <span class="di-name">${escapeHtml(s.name)}</span>
+            <span class="di-market">${s.market === 'sh' ? '沪' : s.market === 'sz' ? '深' : s.market || ''}</span>
+          </div>
+          <span class="di-code">${escapeHtml(s.code)}</span>
+        </div>
+      `).join('');
+      searchDropdown.classList.add('open');
+
+      searchDropdown.querySelectorAll('.dropdown-item[data-code]').forEach(item => {
+        item.addEventListener('click', () => addStockFromSearch(item.dataset));
+      });
+    } catch (e) { console.error('搜索失败:', e); }
+  }, 250);
+});
+
+searchInput.addEventListener('focus', () => {
+  if (searchInput.value.trim()) searchInput.dispatchEvent(new Event('input'));
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) searchDropdown.classList.remove('open');
+});
+
+async function addStockFromSearch(dataset) {
+  const { code, name, market } = dataset;
+  try {
+    await API.post('/api/watchlist/add', { code, name, market });
+    state.watchlist.push({ code, name, market });
+    renderWatchlist();
+    SFX.notify();
+    showToast(`已添加 ${name}`);
+    const lastRow = $('quoteBody').lastElementChild;
+    if (lastRow) lastRow.classList.add('stock-row-flash');
+    loadQuotes();
+  } catch (e) {
+    SFX.error();
+    showToast(e.message);
+  }
+  searchInput.value = '';
+  searchDropdown.classList.remove('open');
+}
+
+/* ── Sort ── */
+document.querySelectorAll('th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.sort;
+    if (state.sortKey === key) {
+      state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      state.sortKey = key;
+      state.sortDir = 'asc';
+    }
+    // Update arrows
+    document.querySelectorAll('.sort-arrow').forEach(el => { el.textContent = ''; el.classList.remove('active'); });
+    const arrow = document.getElementById('sort-' + key);
+    if (arrow) { arrow.textContent = state.sortDir === 'asc' ? ' ↑' : ' ↓'; arrow.classList.add('active'); }
+    renderWatchlist();
+  });
+});
+
+/* ── View Toggle ── */
+document.querySelectorAll('.view-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.view = btn.dataset.view;
+    $('tableView').style.display = state.view === 'table' ? '' : 'none';
+    $('groupView').style.display = state.view === 'group' ? '' : 'none';
+  });
+});
+
+/* ── Init ── */
+$('btnRefreshQuotes').addEventListener('click', loadQuotes);
+
+(async function init() {
+  await loadWatchlist();
+  loadQuotes();
+  setInterval(() => {
+    if (state.watchlist.length > 0) loadQuotes();
+  }, 30000);
+})();
+</script>
+</body>
+</html>
