@@ -791,8 +791,7 @@ document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
     document.getElementById('heroReviewDate').textContent = dateStr + ' 复盘';
 
     try {
-      const resp = await fetch('/api/market-indices');
-      const data = await resp.json();
+      const data = await API.get('/api/market-indices');
       const indices = data.indices || [];
       const marketClosed = data.market_closed;
 

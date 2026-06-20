@@ -624,8 +624,7 @@ async function pollReviewStatus() {
   for (let i = 0; i < maxAttempts; i++) {
     await new Promise(r => setTimeout(r, 5000));
     try {
-      const res = await fetch('/api/review/status');
-      const data = await res.json();
+      const data = await API.get('/api/review/status');
       if (!data.running) {
         // 复盘已结束，根据 last_success 判断结果
         finishReview(data.last_success !== false);
@@ -754,8 +753,7 @@ async function loadStats() {
 /* ── 页面加载时检查是否有复盘正在运行 ── */
 (async function checkRunning() {
   try {
-    const res = await fetch('/api/review/status');
-    const data = await res.json();
+    const data = await API.get('/api/review/status');
     if (data.running) {
       state.reviewing = true;
       startBtn.disabled = true;

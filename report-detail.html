@@ -463,9 +463,7 @@ if (!filename) {
 
 async function loadReport(file) {
   try {
-    const res = await fetch('/api/report?file=' + encodeURIComponent(file));
-    if (!res.ok) throw new Error('加载失败');
-    const data = await res.json();
+    const data = await API.get('/api/report?file=' + encodeURIComponent(file));
     if (data.error) throw new Error(data.error);
     renderReport(data);
   } catch (e) {
@@ -1912,13 +1910,7 @@ async function emailReport() {
   btn.disabled = true;
   btn.textContent = '发送中…';
   try {
-    const res = await fetch('/api/send-email', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ file: filename })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || '发送失败');
+    await API.post('/api/send-email', { file: filename });
     showToast('✅ 已发送到邮箱');
   } catch (e) {
     showToast('❌ ' + e.message);

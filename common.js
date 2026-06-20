@@ -398,6 +398,14 @@ const API = {
     if (url === '/api/review/status') {
       return { running: false, last_success: true };
     }
+    if (url.startsWith('/api/report?')) {
+      const params = new URLSearchParams(url.split('?')[1]);
+      const file = params.get('file');
+      const reports = ReportsAPI.getAll();
+      const report = reports.find(r => r.filename === file);
+      if (!report) return { error: '报告不存在' };
+      return report;
+    }
     console.warn('[API.get] unhandled:', url);
     return {};
   },
